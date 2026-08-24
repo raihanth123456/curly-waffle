@@ -25,7 +25,7 @@ ml>
         <a href="#kontak">Kontak</a>
       </nav>
       <button class="admin-toggle" id="admin-toggle" type="button">Admin</button>
-      <a class="nav-cta" href="https://wa.me/6281310696424" target="_blank" rel="noreferrer">Tanya Harga <span aria-hidden="true">↗</span></a>
+      <a class="nav-cta" href="https://wa.me/6287754476137" target="_blank" rel="noreferrer">Tanya Harga <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
@@ -37,7 +37,7 @@ ml>
           <p class="hero-text">Pipa dan fitting Rucika asli untuk rumah, bangunan komersial, hingga proyek skala besar. Stok siap kirim, konsultasi gratis.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#produk">Lihat Produk <span aria-hidden="true">↓</span></a>
-            <a class="button button-quiet" href="https://wa.me/6281310696424" target="_blank" rel="noreferrer"><span class="whatsapp-icon">◉</span> Chat WhatsApp</a>
+            <a class="button button-quiet" href="https://wa.me/6287754476137" target="_blank" rel="noreferrer"><span class="whatsapp-icon">◉</span> Chat WhatsApp</a>
           </div>
           <div class="trust-row">
             <div><strong>12+</strong><span>Tahun pengalaman</span></div>
@@ -79,7 +79,7 @@ ml>
 
     <section class="project-strip" id="proyek"><div class="container project-content"><div><p class="eyebrow light"><span></span> Butuh dalam jumlah banyak?</p><h2>Proyek besar dimulai<br>dengan <em>perhitungan tepat.</em></h2></div><a class="button button-light" href="https://wa.me/6281234567890" target="_blank" rel="noreferrer">Bicarakan proyek <span>↗</span></a></div></section>
 
-    <section class="contact-section" id="kontak"><div class="container contact-grid"><div><p class="eyebrow"><span></span> Hubungi kami</p><h2>Siap bantu proyek<br><em>Anda berjalan.</em></h2></div><div class="contact-details"><p>Senin–Sabtu, 08.00–17.00 WIB</p><a href="https://wa.me/6281310696424" target="_blank" rel="noreferrer" class="contact-line"><span>WhatsApp</span><strong>+62 813 1069 6424 ↗</strong></a><a href="mailto:raihanth123456@gmail.com" class="contact-line"><span>Email</span><strong>raihanth123456@gmail.com ↗</strong></a></div></div></section>
+    <section class="contact-section" id="kontak"><div class="container contact-grid"><div><p class="eyebrow"><span></span> Hubungi kami</p><h2>Siap bantu proyek<br><em>Anda berjalan.</em></h2></div><div class="contact-details"><p>Senin–Sabtu, 08.00–17.00 WIB</p><a href="https://wa.me/6281310696424" target="_blank" rel="noreferrer" class="contact-line"><span>WhatsApp 1</span><strong>+62 813 1069 6424 ↗</strong></a><a href="https://wa.me/6287754476137" target="_blank" rel="noreferrer" class="contact-line"><span>WhatsApp 2</span><strong>+62 877 5447 6137 ↗</strong></a><a href="mailto:raihanth123456@gmail.com" class="contact-line"><span>Email</span><strong>raihanth123456@gmail.com ↗</strong></a></div></div></section>
   </main>
 
   <div class="checkout-modal" id="checkout-modal" aria-hidden="true">
@@ -87,11 +87,10 @@ ml>
       <button class="checkout-close" type="button" aria-label="Tutup checkout">×</button>
       <p class="eyebrow"><span></span> Checkout item</p>
       <h2 id="checkout-title">Pesan produk</h2>
-      <p class="checkout-product" id="checkout-product"></p>
-      <label class="quantity-label" for="checkout-quantity">Jumlah (meter)</label>
-      <div class="quantity-control"><button type="button" id="quantity-minus" aria-label="Kurangi jumlah">−</button><input id="checkout-quantity" type="number" min="1" value="1"><button type="button" id="quantity-plus" aria-label="Tambah jumlah">+</button></div>
+      <div class="checkout-list" id="checkout-list"></div>
+      <p class="checkout-empty" id="checkout-empty">Belum ada produk dalam list pembelian.</p>
       <div class="checkout-total"><span>Total estimasi</span><strong id="checkout-total">Rp 10.000</strong></div>
-      <a class="button button-primary checkout-whatsapp" id="checkout-whatsapp" href="#" target="_blank" rel="noreferrer">Lanjut via WhatsApp <span>↗</span></a>
+      <div class="checkout-actions"><button class="button button-quiet checkout-continue" id="checkout-continue" type="button">Tambah produk <span>＋</span></button><a class="button button-primary checkout-whatsapp" id="checkout-whatsapp" href="#" target="_blank" rel="noreferrer">Lanjut via WhatsApp <span>↗</span></a></div>
     </div>
   </div>
   <div class="admin-modal" id="admin-modal" aria-hidden="true">
@@ -118,10 +117,11 @@ ml>
   <footer class="site-footer"><div class="container footer-wrap"><span>© 2024 PipaKita. Rucika Official Partner.</span><span>Indramayu</span></div></footer>
   <script>
     const checkoutModal = document.querySelector('#checkout-modal');
-    const checkoutProduct = document.querySelector('#checkout-product');
-    const checkoutQuantity = document.querySelector('#checkout-quantity');
+    const checkoutList = document.querySelector('#checkout-list');
+    const checkoutEmpty = document.querySelector('#checkout-empty');
     const checkoutTotal = document.querySelector('#checkout-total');
     const checkoutWhatsapp = document.querySelector('#checkout-whatsapp');
+    const checkoutContinue = document.querySelector('#checkout-continue');
     const adminModal = document.querySelector('#admin-modal');
     const accessModal = document.querySelector('#access-modal');
     const accessCodeInput = document.querySelector('#access-code');
@@ -130,7 +130,7 @@ ml>
     const adminAccessCode = '210607';
     const defaultStock = { 'pipa-1-2': 100, 'pipa-3-4': 100, 'pipa-1': 100, 'pipa-2': 100 };
     let stock = { ...defaultStock, ...JSON.parse(localStorage.getItem('pipakita-stock') || '{}') };
-    let selectedProduct = { name: '', price: 0 };
+    let cart = [];
 
     function refreshStock() {
       document.querySelectorAll('.checkout-trigger').forEach((trigger) => {
@@ -148,30 +148,46 @@ ml>
     refreshStock();
 
     function updateCheckout() {
-      const quantity = Math.max(1, Number.parseInt(checkoutQuantity.value, 10) || 1);
-      checkoutQuantity.value = quantity;
-      const total = selectedProduct.price * quantity;
+      const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
       checkoutTotal.textContent = `Rp ${total.toLocaleString('id-ID')}`;
-      const message = `Halo PipaKita, saya ingin memesan ${selectedProduct.name} sebanyak ${quantity} meter. Total estimasi Rp ${total.toLocaleString('id-ID')}.`;
-      checkoutWhatsapp.href = `https://wa.me/6281310696424?text=${encodeURIComponent(message)}`;
+      checkoutEmpty.hidden = cart.length > 0;
+      checkoutWhatsapp.hidden = cart.length === 0;
+      checkoutContinue.hidden = cart.length === 0;
+      checkoutList.innerHTML = cart.map((item) => `<div class="checkout-item"><div><strong>${item.name}</strong><small>Rp ${item.price.toLocaleString('id-ID')} / meter</small></div><div class="quantity-control"><button type="button" data-action="decrease" data-product-id="${item.id}" aria-label="Kurangi jumlah ${item.name}">−</button><input type="number" min="1" max="${stock[item.id]}" value="${item.quantity}" data-product-id="${item.id}" aria-label="Jumlah ${item.name}"><button type="button" data-action="increase" data-product-id="${item.id}" aria-label="Tambah jumlah ${item.name}">+</button></div><button class="remove-item" type="button" data-action="remove" data-product-id="${item.id}" aria-label="Hapus ${item.name}">×</button></div>`).join('');
+      const messageItems = cart.map((item) => `- ${item.name}: ${item.quantity} meter (Rp ${(item.price * item.quantity).toLocaleString('id-ID')})`).join('\n');
+      const message = `Halo PipaKita, saya ingin memesan:\n${messageItems}\nTotal estimasi Rp ${total.toLocaleString('id-ID')}.`;
+      checkoutWhatsapp.href = `https://wa.me/6287754476137?text=${encodeURIComponent(message)}`;
     }
 
     document.querySelectorAll('.checkout-trigger').forEach((trigger) => {
       trigger.addEventListener('click', () => {
-        selectedProduct = { name: trigger.dataset.product, price: Number(trigger.dataset.price) };
-        checkoutQuantity.max = stock[trigger.dataset.productId];
-        checkoutProduct.textContent = selectedProduct.name;
-        checkoutQuantity.value = 1;
+        const id = trigger.dataset.productId;
+        const existingItem = cart.find((item) => item.id === id);
+        if (existingItem) existingItem.quantity = Math.min(stock[id], existingItem.quantity + 1);
+        else cart.push({ id, name: trigger.dataset.product, price: Number(trigger.dataset.price), quantity: 1 });
         updateCheckout();
         checkoutModal.classList.add('is-open');
         checkoutModal.setAttribute('aria-hidden', 'false');
-        checkoutQuantity.focus();
       });
     });
 
-    document.querySelector('#quantity-minus').addEventListener('click', () => { checkoutQuantity.value = Math.max(1, Number(checkoutQuantity.value) - 1); updateCheckout(); });
-    document.querySelector('#quantity-plus').addEventListener('click', () => { checkoutQuantity.value = Math.min(Number(checkoutQuantity.max), Number(checkoutQuantity.value) + 1); updateCheckout(); });
-    checkoutQuantity.addEventListener('input', updateCheckout);
+    checkoutList.addEventListener('click', (event) => {
+      const control = event.target.closest('[data-action]');
+      if (!control) return;
+      const item = cart.find((entry) => entry.id === control.dataset.productId);
+      if (!item) return;
+      if (control.dataset.action === 'remove') cart = cart.filter((entry) => entry.id !== item.id);
+      if (control.dataset.action === 'decrease') item.quantity = Math.max(1, item.quantity - 1);
+      if (control.dataset.action === 'increase') item.quantity = Math.min(stock[item.id], item.quantity + 1);
+      updateCheckout();
+    });
+    checkoutList.addEventListener('input', (event) => {
+      if (!event.target.matches('input[data-product-id]')) return;
+      const item = cart.find((entry) => entry.id === event.target.dataset.productId);
+      if (item) item.quantity = Math.min(stock[item.id], Math.max(1, Number.parseInt(event.target.value, 10) || 1));
+      updateCheckout();
+    });
+    checkoutContinue.addEventListener('click', () => { document.querySelector('.checkout-close').click(); document.querySelector('#produk').scrollIntoView({ behavior: 'smooth' }); });
     document.querySelector('.checkout-close').addEventListener('click', () => { checkoutModal.classList.remove('is-open'); checkoutModal.setAttribute('aria-hidden', 'true'); });
     checkoutModal.addEventListener('click', (event) => { if (event.target === checkoutModal) document.querySelector('.checkout-close').click(); });
     document.querySelector('#admin-toggle').addEventListener('click', () => { accessCodeInput.value = ''; accessError.classList.remove('is-visible'); accessModal.classList.add('is-open'); accessModal.setAttribute('aria-hidden', 'false'); accessCodeInput.focus(); });
